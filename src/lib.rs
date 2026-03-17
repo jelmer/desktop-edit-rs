@@ -12,6 +12,7 @@
 mod desktop;
 mod lex;
 mod parse;
+pub mod validate;
 
 pub use desktop::{Desktop, Entry, Error, Group, Lang, ParseError, PositionedParseError};
 pub use lex::SyntaxKind;
