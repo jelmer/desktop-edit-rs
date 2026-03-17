@@ -9,5 +9,8 @@ keywords = ["desktop", "freedesktop", "parser", "lossless", "xdg"]
 categories = ["parser-implementations"]
 homepage = "https://github.com/jelmer/desktop-edit-rs"
 
+[features]
+validate = []
+
 [dependencies]
 rowan = "0.16"
