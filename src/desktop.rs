@@ -394,6 +394,27 @@ fn line_col_at_offset(node: &SyntaxNode, offset: rowan::TextSize) -> (usize, usi
 pub struct Desktop(SyntaxNode);
 
 impl Desktop {
+    /// Capture an independent snapshot of this desktop file.
+    ///
+    /// The returned value shares the underlying immutable green-node data
+    /// with `self` at the time of the call, but lives in its own mutable
+    /// tree: subsequent mutations to `self` do not propagate to the snapshot.
+    /// Pair with [`Self::tree_eq`] to detect later mutations.
+    pub fn snapshot(&self) -> Self {
+        Desktop(SyntaxNode::new_root_mut(self.0.green().into_owned()))
+    }
+
+    /// Returns true iff the syntax trees of `self` and `other` are
+    /// value-equal. An O(1) pointer-identity fast path makes this free for
+    /// trees that still share state with a recent `snapshot()`.
+    pub fn tree_eq(&self, other: &Self) -> bool {
+        let a = self.0.green();
+        let b = other.0.green();
+        let a_ref: &rowan::GreenNodeData = &a;
+        let b_ref: &rowan::GreenNodeData = &b;
+        std::ptr::eq(a_ref as *const _, b_ref as *const _) || a_ref == b_ref
+    }
+
     /// Get all groups in the file
     pub fn groups(&self) -> impl Iterator<Item = Group> {
         self.0.children().filter_map(Group::cast)
